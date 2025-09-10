@@ -1,0 +1,49 @@
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mongodb"
+  url      = env("DATABASE_URL")
+}
+
+
+model User {
+  id     String @id @default(auto()) @map("_id") @db.ObjectId
+  name   String
+  email  String @unique
+  orders Order[]
+}
+
+
+model Category {
+  id               String  @id @map("_id")
+  name             String
+  description      String?
+  parentCategoryId String?
+  parentCategory   Category? @relation("CategoryHierarchy", fields: [parentCategoryId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  subcategories    Category[] @relation("CategoryHierarchy")
+  products         Product[]
+}
+
+model Product {
+  id              String   @id @default(auto()) @map("_id") @db.ObjectId
+  name            String   @unique
+  price           Float
+  stock           Int
+  categoryId      String
+  category        Category @relation(fields: [categoryId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  relatedProducts String[]
+}
+
+model Order {
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  userId      String   @db.ObjectId
+  user        User     @relation(fields: [userId], references: [id])
+  productIds  String[]
+  totalAmount Float
+  createdAt   DateTime @default(now())
+}
+
+
